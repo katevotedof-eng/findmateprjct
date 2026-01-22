@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>FINDMATE — найди своё хобби</title>
+
+<style>
+body {
+    font-family: "Segoe UI", sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    padding: 20px;
+}
+
+.container {
+    max-width: 950px;
+    margin: auto;
+    background: white;
+    padding: 40px;
+    border-radius: 26px;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.25);
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.header h1 {
+    color: #1b3fa6;
+    font-size: 38px;
+    margin-bottom: 10px;
+}
+
+.header p {
+    color: #666;
+    font-size: 18px;
+}
+
+.question {
+    margin-bottom: 30px;
+}
+
+.question p {
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.answers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.answer {
+    padding: 18px;
+    border-radius: 18px;
+    border: 2px solid #e0e0e0;
+    cursor: pointer;
+    text-align: center;
+    transition: 0.25s;
+    background: #fafafa;
+}
+
+.answer:hover {
+    transform: translateY(-4px);
+    border-color: #1b3fa6;
+}
+
+input[type="radio"] {
+    display: none;
+}
+
+input[type="radio"]:checked + .answer {
+    background: linear-gradient(135deg, #1b3fa6, #3f6ae1);
+    color: white;
+    border-color: #1b3fa6;
+}
+
+button {
+    display: block;
+    margin: 50px auto;
+    padding: 20px 60px;
+    font-size: 20px;
+    border-radius: 50px;
+    border: none;
+    background: linear-gradient(135deg, #1b3fa6, #3f6ae1);
+    color: white;
+    cursor: pointer;
+}
+
+#result {
+    display: none;
+    margin-top: 40px;
+    padding: 35px;
+    border-radius: 24px;
+    background: #f2f6ff;
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+.tg-btn {
+    display: inline-block;
+    margin-top: 25px;
+    padding: 16px 32px;
+    background: #229ED9;
+    color: white;
+    border-radius: 40px;
+    text-decoration: none;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="header">
+    <h1>FINDMATE</h1>
+    <p>Узнай, какие хобби подходят именно тебе</p>
+</div>
+
+<form id="quiz">
+
+<!-- ВОПРОСЫ (18 ШТУК) -->
+<!-- Старые сохранены + новые -->
+
+<script>
+const questions = [
+["Как ты чаще всего проводишь свободное время?",["🎨 Творю","💻 За компьютером","🏃 В движении","🗣 С людьми","📖 В тишине"]],
+["Что приносит тебе удовольствие?",["✨ Создание","🧠 Логика","🔥 Эмоции","👥 Общение","📊 Анализ"]],
+["Если есть выбор, ты скорее:",["🎭 Импровизируешь","⚙️ По инструкции","🏃 Через практику","🤝 В команде","🧘 Сам"]],
+["Какой подарок порадует?",["🖌 Творческий","🖥 Гаджет","🎽 Спортивный","🎤 Билет","📚 Книга"]],
+["Тебе комфортнее работать:",["🎨 Свободно","🛠 По плану","🏋️ В процессе","👫 В команде","🧠 Один"]],
+["Что ближе по атмосфере?",["🎶 Искусство","🤖 Технологии","🌄 Природа","🎉 Люди","♟ Стратегия"]],
+["Если устал(а), ты:",["🎨 Творю","💻 Залипаю","🏃 Двигаюсь","📞 Пишу","📖 Читаю"]],
+["В школе нравилось:",["🎭 Творчество","📐 Точные науки","⚽ Физра","🗨 Группы","📚 Теория"]],
+["Что для тебя важнее?",["🌈 Самовыражение","⚙️ Эффект","💥 Энергия","🤍 Связь","🧩 Понимание"]],
+["Ты скорее:",["🎨 Мечтатель","🧠 Аналитик","🔥 Действующий","🗣 Коммуникатор","📚 Исследователь"]],
+
+["Твой идеальный выходной:",["🖌 Проект","💻 Игра/код","🏕 Поход","🎉 Встреча","📖 Саморазвитие"]],
+["Как ты принимаешь решения?",["💡 Интуиция","📊 Логика","⚡ Быстро","🤝 С кем-то","🧠 Взвешенно"]],
+["Что тебя больше вдохновляет?",["🎬 Искусство","🚀 Прогресс","🏆 Победа","💬 Люди","🧪 Знания"]],
+["Ты предпочитаешь:",["🎨 Создавать","🛠 Улучшать","🏃 Делать","🗣 Говорить","📚 Изучать"]],
+["Как ты относишься к риску?",["🎭 Люблю","🤖 Осторожно","🔥 Обожаю","🤝 Если с кем-то","🧠 Анализирую"]],
+["Что тебя быстрее утомляет?",["📋 Рутина","❓ Неясность","🛑 Бездействие","😶 Одиночество","🎭 Хаос"]],
+["Где ты чувствуешь себя уверенно?",["🎨 В идеях","💻 В системах","🏃 В теле","👥 В обществе","📚 В знаниях"]],
+["Твоя сильная сторона:",["✨ Креатив","⚙️ Логика","💪 Энергия","💬 Коммуникация","🧠 Глубина"]]
+];
+
+const values = ["creative","tech","active","social","intellectual"];
+
+document.write(
+questions.map((q,i)=>`
+<div class="question">
+<p>${i+1}. ${q[0]}</p>
+<div class="answers">
+${q[1].map((a,j)=>`
+<label>
+<input type="radio" name="q${i}" value="${values[j]}">
+<div class="answer">${a}</div>
+</label>
+`).join("")}
+</div>
+</div>
+`).join("")
+);
+</script>
+
+<button type="button" onclick="showResult()">Узнать результат</button>
+</form>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+function showResult(){
+let scores={creative:0,tech:0,active:0,social:0,intellectual:0};
+document.querySelectorAll('input[type="radio"]:checked').forEach(a=>scores[a.value]++);
+let max=Object.keys(scores).reduce((a,b)=>scores[a]>scores[b]?a:b);
+
+let texts={
+creative:`🎨 <b>Творческая сфера</b><br><br>
+<b>Твой профиль:</b> ты человек идей, образов и эмоций. Тебе важно самовыражение, свобода и вдохновение.<br><br>
+<b>Подходящие хобби:</b><br>
+• рисование, иллюстрация<br>
+• дизайн, UI/UX<br>
+• фотография и видеосъёмка<br>
+• музыка, вокал, битмейкинг<br>
+• писательство, поэзия, сценарии<br><br>
+<b>Совет:</b> не бойся показывать свои работы миру — именно через это ты растёшь.<br>
+<a class="tg-btn" href="https://t.me/+ER1JnGrbWFc0MzRi">Перейти в Telegram</a>`,
+
+tech:`💻 <b>Техническая сфера</b><br><br>
+<b>Твой профиль:</b> ты системный, логичный и любишь понимать, как всё устроено.<br><br>
+<b>Подходящие хобби:</b><br>
+• программирование<br>
+• геймдев<br>
+• 3D-моделирование<br>
+• монтаж и спецэффекты<br>
+• создание сайтов и ботов<br><br>
+<b>Совет:</b> развивай проекты постепенно — ты силён(ьна) в долгой игре.<br>
+<a class="tg-btn" href="https://t.me/+TM4aITRey0E4OGQy">Перейти в Telegram</a>`,
+
+active:`⚽ <b>Активная сфера</b><br><br>
+<b>Твой профиль:</b> ты энергичный человек действия, тебе важно движение и ощущения.<br><br>
+<b>Подходящие хобби:</b><br>
+• спорт и фитнес<br>
+• танцы<br>
+• туризм и походы<br>
+• экстрим и соревнования<br>
+• командные игры<br><br>
+<b>Совет:</b> движение — твой источник энергии и баланса.<br>
+<a class="tg-btn" href="https://t.me/+nJaiADgbO2M0NmFi">Перейти в Telegram</a>`,
+
+social:`🗣 <b>Социальная сфера</b><br><br>
+<b>Твой профиль:</b> ты раскрываешься через людей, общение и эмоции.<br><br>
+<b>Подходящие хобби:</b><br>
+• блогинг и соцсети<br>
+• подкасты и интервью<br>
+• волонтёрство<br>
+• организация мероприятий<br>
+• публичные выступления<br><br>
+<b>Совет:</b> твоя сила — в умении вдохновлять других.<br>
+<a class="tg-btn" href="https://t.me/+ZCFFISXN0-A2Y2Qy">Перейти в Telegram</a>`,
+
+intellectual:`📚 <b>Интеллектуальная сфера</b><br><br>
+<b>Твой профиль:</b> ты любишь глубину, смысл и развитие мышления.<br><br>
+<b>Подходящие хобби:</b><br>
+• чтение и анализ<br>
+• изучение языков<br>
+• шахматы и стратегии<br>
+• философия и психология<br>
+• исследовательские проекты<br><br>
+<b>Совет:</b> делись знаниями — так они становятся ценнее.<br>
+<a class="tg-btn" href="https://t.me/+Qp6U5QsRBzQ3OGEy">Перейти в Telegram</a>`
+};
+
+let r=document.getElementById("result");
+r.style.display="block";
+r.innerHTML=texts[max];
+}
+</script>
+
+</body>
+</html>
